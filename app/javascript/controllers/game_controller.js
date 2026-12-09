@@ -12,7 +12,7 @@ const snakeDirections = {
 }
 
 export default class extends Controller {
-  static targets = ["cell", "status", "indicator", "round", "scoreX", "scoreO", "scoreCardX", "scoreCardO", "themeButton", "snakeCanvas", "snakeScore", "snakeBest", "snakeStatus", "snakeStatusIcon", "snakeStartLabel", "snakeMusicButton", "snakeEffectsButton"]
+  static targets = ["cell", "status", "indicator", "round", "scoreX", "scoreO", "scoreCardX", "scoreCardO", "themeButton", "snakeCanvas", "snakeScore", "snakeBest", "snakeStatus", "snakeStatusIcon", "snakeStartLabel", "snakeMusicButton", "snakeEffectsButton", "memoryCard", "memoryPairs", "memoryMoves", "memoryTime", "memoryStatus", "memoryStatusIcon", "memoryMusicButton", "memoryEffectsButton"]
 
   connect() {
     this.scores = { X: 0, O: 0 }
@@ -21,6 +21,7 @@ export default class extends Controller {
     this.resetBoard()
     this.renderTurn()
     this.initializeSnake()
+    this.initializeMemory()
     this.onSnakeKeyDown = this.handleSnakeKeyDown.bind(this)
     window.addEventListener("keydown", this.onSnakeKeyDown)
     let savedGame
@@ -33,6 +34,10 @@ export default class extends Controller {
     window.removeEventListener("keydown", this.onSnakeKeyDown)
     this.stopSnakeTimer()
     this.stopSnakeMusic()
+    this.stopMemoryClock()
+    this.stopMemoryMusic()
+    this.stopMemoryOscillators("effects")
+    if (this.memoryRevealTimer) window.clearTimeout(this.memoryRevealTimer)
   }
 
   play(event) {
@@ -78,6 +83,7 @@ export default class extends Controller {
       if (this.snakeState === "running") this.pauseSnake()
       this.stopSnakeMusic()
     }
+    if (selected !== "memory-match") this.stopMemoryMusic()
     document.querySelectorAll("[data-game-panel]").forEach(panel => {
       panel.hidden = panel.dataset.gamePanel !== selected
     })
@@ -86,7 +92,278 @@ export default class extends Controller {
       button.classList.toggle("is-selected", active)
       button.setAttribute("aria-pressed", String(active))
     })
+    if (selected === "memory-match" && this.memoryStarted && !this.memoryFinished) this.startMemoryMusic()
     try { localStorage.setItem("playroom-game", selected) } catch (_) { /* Selection still works for this page. */ }
+  }
+
+  initializeMemory() {
+    this.memoryMusicEnabled = true
+    this.memoryEffectsEnabled = true
+    this.renderMemoryAudioButtons()
+    this.newMemoryGame()
+  }
+
+  newMemoryGame() {
+    this.stopMemoryMusic()
+    this.stopMemoryClock()
+    if (this.memoryRevealTimer) window.clearTimeout(this.memoryRevealTimer)
+    this.memoryRevealTimer = null
+    const symbols = ["★", "☾", "♫", "♥", "⚡", "☀", "◆", "✿"]
+    this.memoryDeck = [...symbols, ...symbols]
+    for (let index = this.memoryDeck.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(Math.random() * (index + 1))
+      ;[this.memoryDeck[index], this.memoryDeck[swapIndex]] = [this.memoryDeck[swapIndex], this.memoryDeck[index]]
+    }
+    this.memoryFaceUp = []
+    this.memoryMatched = new Set()
+    this.memoryMovesCount = 0
+    this.memoryPairCount = 0
+    this.memoryElapsedSeconds = 0
+    this.memoryLocked = false
+    this.memoryFinished = false
+    this.memoryStarted = false
+    this.memoryMovesTarget.textContent = "0"
+    this.memoryPairsTarget.textContent = "0"
+    this.memoryTimeTarget.textContent = "00:00"
+    this.setMemoryStatus("Find the matching pairs", "?", "READY?")
+    this.memoryCardTargets.forEach((card, index) => {
+      card.textContent = "?"
+      card.className = "memory-card"
+      card.disabled = false
+      card.setAttribute("aria-label", `Card ${index + 1}, face down`)
+      card.dataset.symbol = this.memoryDeck[index]
+    })
+  }
+
+  flipMemoryCard(event) {
+    const card = event.currentTarget
+    const index = Number(card.dataset.index)
+    if (this.memoryLocked || this.memoryFinished || this.memoryMatched.has(index) || this.memoryFaceUp.includes(index)) return
+
+    if (!this.memoryStarted) {
+      this.memoryStarted = true
+      this.memoryClock = window.setInterval(() => {
+        this.memoryElapsedSeconds++
+        this.memoryTimeTarget.textContent = this.formatMemoryTime(this.memoryElapsedSeconds)
+      }, 1000)
+      this.setMemoryStatus("Find its matching symbol", "✦", "YOUR TURN")
+      this.startMemoryMusic()
+    }
+
+    this.playMemoryEffect("flip")
+    this.revealMemoryCard(index)
+    this.memoryFaceUp.push(index)
+    if (this.memoryFaceUp.length < 2) return
+
+    this.memoryMovesCount++
+    this.memoryMovesTarget.textContent = this.memoryMovesCount
+    const [first, second] = this.memoryFaceUp
+    if (this.memoryDeck[first] === this.memoryDeck[second]) {
+      this.memoryMatched.add(first)
+      this.memoryMatched.add(second)
+      this.memoryCardTargets[first].classList.add("is-matched")
+      this.memoryCardTargets[second].classList.add("is-matched")
+      this.memoryCardTargets[first].disabled = true
+      this.memoryCardTargets[second].disabled = true
+      this.memoryPairCount++
+      this.memoryPairsTarget.textContent = this.memoryPairCount
+      this.memoryFaceUp = []
+      if (this.memoryPairCount === 8) {
+        this.memoryFinished = true
+        this.stopMemoryClock()
+        this.setMemoryStatus(`Solved in ${this.memoryMovesCount} moves!`, "✦", "ALL CLEAR")
+        this.stopMemoryMusic()
+        this.playMemoryEffect("win")
+      } else {
+        this.setMemoryStatus("Nice match! Find another", "✓", "PAIR FOUND")
+        this.playMemoryEffect("match")
+      }
+      return
+    }
+
+    this.memoryLocked = true
+    this.setMemoryStatus("No match. Try to remember", "↔", "NOT A MATCH")
+    this.playMemoryEffect("miss")
+    this.memoryRevealTimer = window.setTimeout(() => {
+      this.concealMemoryCard(first)
+      this.concealMemoryCard(second)
+      this.memoryFaceUp = []
+      this.memoryLocked = false
+      this.memoryRevealTimer = null
+      this.setMemoryStatus("Find the matching pairs", "?", "YOUR TURN")
+    }, 800)
+  }
+
+  revealMemoryCard(index) {
+    const card = this.memoryCardTargets[index]
+    card.textContent = this.memoryDeck[index]
+    card.classList.add("is-face-up", `symbol-${index % 6}`)
+    card.setAttribute("aria-label", `Card ${index + 1}, ${this.memoryDeck[index]}`)
+  }
+
+  concealMemoryCard(index) {
+    const card = this.memoryCardTargets[index]
+    card.textContent = "?"
+    card.className = "memory-card"
+    card.setAttribute("aria-label", `Card ${index + 1}, face down`)
+  }
+
+  setMemoryStatus(message, icon, caption) {
+    this.memoryStatusTarget.textContent = message
+    this.memoryStatusIconTarget.textContent = icon
+    this.memoryStatusIconTarget.className = `turn-indicator ${caption === "ALL CLEAR" ? "turn-winner" : "turn-x"}`
+    this.memoryPanel.querySelector(".memory-message .turn-caption").textContent = caption
+  }
+
+  formatMemoryTime(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60)
+    const seconds = totalSeconds % 60
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+  }
+
+  stopMemoryClock() {
+    if (this.memoryClock) window.clearInterval(this.memoryClock)
+    this.memoryClock = null
+  }
+
+  toggleMemoryMusic() {
+    this.memoryMusicEnabled = !this.memoryMusicEnabled
+    this.renderMemoryAudioButtons()
+    this.setMemoryGain("music", this.memoryMusicEnabled ? 0.22 : 0)
+    if (this.memoryMusicEnabled && this.memoryStarted && !this.memoryFinished) this.startMemoryMusic()
+    if (!this.memoryMusicEnabled) this.stopMemoryMusic()
+  }
+
+  toggleMemoryEffects() {
+    this.memoryEffectsEnabled = !this.memoryEffectsEnabled
+    this.renderMemoryAudioButtons()
+    this.setMemoryGain("effects", this.memoryEffectsEnabled ? 0.7 : 0)
+  }
+
+  renderMemoryAudioButtons() {
+    if (this.hasMemoryMusicButtonTarget) {
+      this.memoryMusicButtonTarget.setAttribute("aria-pressed", String(this.memoryMusicEnabled))
+      this.memoryMusicButtonTarget.innerHTML = `<span aria-hidden="true">♫</span> Music: ${this.memoryMusicEnabled ? "On" : "Off"}`
+    }
+    if (this.hasMemoryEffectsButtonTarget) {
+      this.memoryEffectsButtonTarget.setAttribute("aria-pressed", String(this.memoryEffectsEnabled))
+      this.memoryEffectsButtonTarget.innerHTML = `<span aria-hidden="true">♪</span> Effects: ${this.memoryEffectsEnabled ? "On" : "Off"}`
+    }
+  }
+
+  setMemoryGain(track, value) {
+    const audio = this.ensureMemoryAudio()
+    const gain = track === "music" ? this.memoryMusicGain : this.memoryEffectsGain
+    if (!audio || !gain) return
+    gain.gain.cancelScheduledValues(audio.currentTime)
+    gain.gain.setTargetAtTime(value, audio.currentTime, 0.025)
+  }
+
+  ensureMemoryAudio() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext
+      if (!AudioContextClass) return null
+      if (!this.memoryAudioContext || this.memoryAudioContext.state === "closed") {
+        this.memoryAudioContext = new AudioContextClass()
+        this.memoryMusicGain = this.memoryAudioContext.createGain()
+        this.memoryMusicGain.gain.value = this.memoryMusicEnabled ? 0.22 : 0
+        this.memoryMusicGain.connect(this.memoryAudioContext.destination)
+        this.memoryEffectsGain = this.memoryAudioContext.createGain()
+        this.memoryEffectsGain.gain.value = this.memoryEffectsEnabled ? 0.7 : 0
+        this.memoryEffectsGain.connect(this.memoryAudioContext.destination)
+      }
+      if (this.memoryAudioContext.state === "suspended") this.memoryAudioContext.resume().catch(() => {})
+      return this.memoryAudioContext
+    } catch (_) {
+      return null
+    }
+  }
+
+  startMemoryMusic() {
+    if (!this.memoryMusicEnabled || this.memoryMusicTimer) return
+    const audio = this.ensureMemoryAudio()
+    if (!audio) return
+    // A gentle, 10-second chiptune phrase with a warm bass line and short rests.
+    const melody = [
+      659.25, 783.99, 880, 783.99, 659.25, 587.33, 523.25, null,
+      587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, null,
+      523.25, 659.25, 783.99, 880, 783.99, 659.25, 587.33, null,
+      523.25, 587.33, 659.25, 587.33, 523.25, 493.88, 523.25, null
+    ]
+    const bass = [130.81, 110, 87.31, 98]
+    const beat = 0.32
+    const startAt = audio.currentTime + 0.04
+    melody.forEach((frequency, index) => {
+      if (!frequency) return
+      const at = startAt + index * beat
+      this.playMemoryTone(frequency, at, beat * 0.68, "triangle", 0.12, "music")
+      if (index % 8 === 0) this.playMemoryTone(bass[Math.floor(index / 8)], at, beat * 3.5, "sine", 0.22, "music")
+    })
+    this.memoryMusicTimer = window.setTimeout(() => {
+      this.memoryMusicTimer = null
+      this.startMemoryMusic()
+    }, melody.length * beat * 1000 - 20)
+  }
+
+  stopMemoryMusic() {
+    if (this.memoryMusicTimer) window.clearTimeout(this.memoryMusicTimer)
+    this.memoryMusicTimer = null
+    this.stopMemoryOscillators("music")
+  }
+
+  stopMemoryOscillators(track) {
+    const oscillators = this.memoryOscillators?.[track]
+    if (!oscillators) return
+    oscillators.forEach(oscillator => {
+      try { oscillator.stop() } catch (_) { /* It may have ended already. */ }
+    })
+    oscillators.clear()
+  }
+
+  playMemoryEffect(kind) {
+    if (!this.memoryEffectsEnabled) return
+    const audio = this.ensureMemoryAudio()
+    if (!audio) return
+    const at = audio.currentTime + 0.01
+    if (kind === "flip") {
+      this.playMemoryTone(740, at, 0.07, "square", 0.12, "effects")
+    } else if (kind === "match") {
+      this.playMemoryTone(659.25, at, 0.12, "square", 0.18, "effects")
+      this.playMemoryTone(783.99, at + 0.09, 0.13, "square", 0.18, "effects")
+      this.playMemoryTone(987.77, at + 0.18, 0.18, "square", 0.16, "effects")
+    } else if (kind === "miss") {
+      this.playMemoryTone(440, at, 0.11, "triangle", 0.16, "effects")
+      this.playMemoryTone(349.23, at + 0.11, 0.15, "triangle", 0.14, "effects")
+    } else if (kind === "win") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+        this.playMemoryTone(frequency, at + index * 0.12, 0.2, "square", 0.2, "effects")
+      })
+    }
+  }
+
+  playMemoryTone(frequency, at, duration, wave, volume, track) {
+    const audio = this.memoryAudioContext
+    const destination = track === "music" ? this.memoryMusicGain : this.memoryEffectsGain
+    if (!audio || !destination) return
+    const oscillator = audio.createOscillator()
+    const envelope = audio.createGain()
+    oscillator.type = wave
+    oscillator.frequency.setValueAtTime(frequency, at)
+    envelope.gain.setValueAtTime(0.0001, at)
+    envelope.gain.linearRampToValueAtTime(volume, at + 0.01)
+    envelope.gain.setValueAtTime(volume, at + duration * 0.65)
+    envelope.gain.exponentialRampToValueAtTime(0.0001, at + duration)
+    oscillator.connect(envelope)
+    envelope.connect(destination)
+    if (!this.memoryOscillators) this.memoryOscillators = { music: new Set(), effects: new Set() }
+    this.memoryOscillators[track].add(oscillator)
+    oscillator.onended = () => { this.memoryOscillators[track].delete(oscillator); oscillator.disconnect(); envelope.disconnect() }
+    oscillator.start(at)
+    oscillator.stop(at + duration + 0.005)
+  }
+
+  get memoryPanel() {
+    return document.querySelector('[data-game-panel="memory-match"]')
   }
 
   initializeSnake() {

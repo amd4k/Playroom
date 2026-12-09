@@ -11,6 +11,7 @@
     <span class="picker-label">PICK A GAME</span>
     <button class="game-option is-selected" type="button" aria-pressed="true" data-game-choice="tic-tac-toe" data-action="click->game#selectGame">✕ <span>Tic Tac Toe</span></button>
     <button class="game-option" type="button" aria-pressed="false" data-game-choice="snake" data-action="click->game#selectGame">▦ <span>Snake</span></button>
+    <button class="game-option" type="button" aria-pressed="false" data-game-choice="memory-match" data-action="click->game#selectGame">▣ <span>Memory Match</span></button>
   </nav>
 
   <section class="game-layout" aria-labelledby="game-title" data-game-panel="tic-tac-toe">
@@ -49,6 +50,39 @@
         <% end %>
       </div>
       <div class="board-footer"><span>✦</span> GOOD LUCK, HAVE FUN <span>✦</span></div>
+    </div>
+  </section>
+
+  <section class="memory-layout" aria-labelledby="memory-title" data-game-panel="memory-match" hidden>
+    <div class="intro memory-intro">
+      <p class="eyebrow"><span>✦</span> EXERCISE YOUR PIXEL BRAIN</p>
+      <h1 id="memory-title">Memory <span>match.</span></h1>
+      <p class="lede">Flip two tiles. Find all eight pairs in as few moves as you can.</p>
+      <div class="snake-stats memory-stats" aria-label="Game stats">
+        <div class="snake-stat"><span class="turn-caption">PAIRS</span><strong><span data-game-target="memoryPairs">0</span><small> / 8</small></strong></div>
+        <div class="snake-stat"><span class="turn-caption">MOVES</span><strong data-game-target="memoryMoves">0</strong></div>
+        <div class="snake-stat"><span class="turn-caption">TIME</span><strong data-game-target="memoryTime">00:00</strong></div>
+      </div>
+      <div class="turn-card memory-message" aria-live="polite">
+        <span class="turn-indicator turn-x" data-game-target="memoryStatusIcon">?</span>
+        <div><span class="turn-caption">READY?</span><strong data-game-target="memoryStatus">Find the matching pairs</strong></div>
+        <span class="turn-pulse"></span>
+      </div>
+      <div class="sound-toggles" aria-label="Memory Match audio controls">
+        <button class="sound-toggle" type="button" aria-pressed="true" data-game-target="memoryMusicButton" data-action="click->game#toggleMemoryMusic"><span aria-hidden="true">♫</span> Music: On</button>
+        <button class="sound-toggle" type="button" aria-pressed="true" data-game-target="memoryEffectsButton" data-action="click->game#toggleMemoryEffects"><span aria-hidden="true">♪</span> Effects: On</button>
+      </div>
+      <button class="reset-button" type="button" data-action="click->game#newMemoryGame"><span>↻</span> New game</button>
+      <p class="keyboard-hint">REMEMBER THE SYMBOLS · MATCH ALL EIGHT PAIRS</p>
+    </div>
+    <div class="board-wrap memory-board-wrap">
+      <div class="board-heading"><span>THE MEMORY GRID</span><span class="round-label">4 × 4</span></div>
+      <div class="memory-board" role="group" aria-label="Memory match cards">
+        <% 16.times do |index| %>
+          <button class="memory-card" type="button" aria-label="Card <%= index + 1 %>, face down" data-game-target="memoryCard" data-index="<%= index %>" data-action="click->game#flipMemoryCard">?</button>
+        <% end %>
+      </div>
+      <div class="board-footer"><span>✦</span> FIND YOUR MATCH <span>✦</span></div>
     </div>
   </section>
 
