@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" shape-rendering="crispEdges" role="img" aria-labelledby="title desc">
+  <title id="title">Playroom pixel arcade</title>
+  <desc id="desc">A colourful retro arcade banner with pixel-art Tic Tac Toe and Snake cabinets.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#241451"/>
+      <stop offset="1" stop-color="#11102d"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#7350a8" stroke-opacity=".18" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="400" fill="url(#sky)"/>
+  <rect width="1200" height="400" fill="url(#grid)"/>
+
+  <!-- Pixel stars -->
+  <g fill="#fff2a6">
+    <rect x="54" y="57" width="8" height="8"/><rect x="277" y="44" width="6" height="6"/>
+    <rect x="367" y="95" width="8" height="8"/><rect x="726" y="42" width="6" height="6"/>
+    <rect x="1093" y="54" width="8" height="8"/><rect x="1128" y="175" width="6" height="6"/>
+  </g>
+  <g fill="#65f5ec">
+    <rect x="112" y="113" width="6" height="6"/><rect x="664" y="78" width="8" height="8"/>
+    <rect x="1040" y="109" width="6" height="6"/><rect x="598" y="310" width="6" height="6"/>
+  </g>
+  <g fill="#ff63bd">
+    <rect x="312" y="174" width="6" height="6"/><rect x="784" y="112" width="6" height="6"/>
+    <rect x="80" y="287" width="8" height="8"/><rect x="1149" y="300" width="6" height="6"/>
+  </g>
+
+  <!-- Title lockup -->
+  <g transform="translate(64 118)">
+    <rect x="0" y="9" width="22" height="22" fill="#ff63bd"/>
+    <rect x="8" y="1" width="6" height="38" fill="#ff63bd"/>
+    <rect x="-8" y="17" width="38" height="6" fill="#ff63bd"/>
+    <text x="48" y="38" fill="#fff5cf" font-family="Courier New, monospace" font-size="62" font-weight="900" letter-spacing="2">PLAYROOM</text>
+    <text x="51" y="78" fill="#65f5ec" font-family="Courier New, monospace" font-size="18" font-weight="700" letter-spacing="4">QUICK BREAKS · BIG PIXEL ENERGY</text>
+  </g>
+
+  <!-- Floor -->
+  <path d="M0 344H1200V400H0Z" fill="#17102f"/>
+  <path d="M0 344H1200" stroke="#ff63bd" stroke-width="4"/>
+  <g stroke="#583d89" stroke-width="2">
+    <path d="M0 374H1200M120 344L80 400M300 344L280 400M500 344L490 400M700 344L710 400M900 344L930 400M1100 344L1150 400"/>
+  </g>
+
+  <!-- Tic Tac Toe cabinet -->
+  <g transform="translate(680 100)">
+    <rect x="9" y="14" width="204" height="238" fill="#090a22"/>
+    <rect x="0" y="5" width="204" height="238" fill="#6041a0" stroke="#fff2a6" stroke-width="5"/>
+    <rect x="18" y="22" width="168" height="138" fill="#15102e" stroke="#65f5ec" stroke-width="4"/>
+    <path d="M74 22V160M130 22V160M18 68H186M18 114H186" stroke="#7052a9" stroke-width="4"/>
+    <path d="M35 37L58 59M58 37L35 59" stroke="#ff63bd" stroke-width="7"/>
+    <circle cx="102" cy="91" r="14" fill="none" stroke="#65f5ec" stroke-width="7"/>
+    <path d="M145 129L168 151M168 129L145 151" stroke="#ff63bd" stroke-width="7"/>
+    <rect x="22" y="179" width="160" height="39" fill="#ff63bd"/>
+    <text x="102" y="205" fill="#fff5cf" font-family="Courier New, monospace" font-size="17" font-weight="900" text-anchor="middle">TIC TAC TOE</text>
+    <rect x="69" y="226" width="66" height="9" fill="#fff2a6"/>
+  </g>
+
+  <!-- Snake cabinet -->
+  <g transform="translate(927 100)">
+    <rect x="9" y="14" width="204" height="238" fill="#090a22"/>
+    <rect x="0" y="5" width="204" height="238" fill="#6041a0" stroke="#fff2a6" stroke-width="5"/>
+    <rect x="18" y="22" width="168" height="138" fill="#15102e" stroke="#65f5ec" stroke-width="4"/>
+    <path d="M46 48H74V76H102V104H130V132H158" fill="none" stroke="#65f5ec" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="147" y="119" width="17" height="17" fill="#ff63bd"/>
+    <rect x="150" y="124" width="4" height="4" fill="#fff2a6"/>
+    <rect x="22" y="179" width="160" height="39" fill="#65f5ec"/>
+    <text x="102" y="205" fill="#15102e" font-family="Courier New, monospace" font-size="17" font-weight="900" text-anchor="middle">SNAKE</text>
+    <rect x="69" y="226" width="66" height="9" fill="#fff2a6"/>
+  </g>
+
+  <!-- Cabinet buttons -->
+  <g fill="#ff63bd">
+    <rect x="666" y="356" width="14" height="14"/><rect x="689" y="356" width="14" height="14"/>
+    <rect x="1133" y="356" width="14" height="14"/><rect x="1156" y="356" width="14" height="14"/>
+  </g>
+</svg>

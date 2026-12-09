@@ -1,24 +1,50 @@
-# README
+<div align="center">
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+<img src="docs/playroom-banner.svg" alt="Playroom: a neon pixel-art arcade with Tic Tac Toe and Snake" width="100%">
 
-Things you may want to cover:
+### TWO CLASSICS. ONE MORE ROUND.
 
-* Ruby version
+**Playroom** is a tiny, colourful arcade for quick breaks and friendly rivalries.
 
-* System dependencies
+`INSERT COIN` · `PICK A GAME` · `FORGET WHAT TIME IT IS`
 
-* Configuration
+</div>
 
-* Database creation
+## 🕹️ Choose your portal
 
-* Database initialization
+| Game | The mission | Controls |
+| --- | --- | --- |
+| **Tic Tac Toe** | Outsmart your favourite human. Three in a row wins. | Click a square; take turns as X and O. |
+| **Snake** | Eat the glowing snacks. Try not to become your own obstacle. | Arrow keys or WASD. Press **Space** to pause. Touch players get on-screen arrows. |
 
-* How to run the test suite
+Snake has separate **Music** and **Effects** switches, a saved best score, and a pixel board that glows like an arcade cabinet. Flip the moon button to switch themes.
 
-* Services (job queues, cache servers, search engines, etc.)
+## 🚀 Boot the arcade
 
-* Deployment instructions
+You’ll need the Ruby version listed in [`.ruby-version`](.ruby-version), plus the usual Rails dependencies for your platform.
 
-* ...
+```bash
+bin/setup
+bin/dev
+```
+
+Open [http://localhost:3000](http://localhost:3000), choose a game, and mash that imaginary start button. The soundscape is synthesized in the browser, so there are no audio files to download.
+
+## 🧰 Under the hood
+
+- Ruby on Rails, Hotwire Stimulus, and a little hand-rolled CSS
+- Canvas pixels for Snake; browser Web Audio for its chiptunes and arcade bleeps
+- No game engine, external art service, or high score server. Your Snake best lives in your browser.
+
+## 🧑‍🚀 Local high-score protocol
+
+1. Fork or clone this repository.
+2. Run the setup and fire up the dev server.
+3. Pick a game and challenge somebody nearby.
+4. Submit your improvements. Bonus points for a new cabinet theme.
+
+<div align="center">
+
+`PLAYER 1 READY?` &nbsp; 🟪 🟦 🟩 🟨 🟥 &nbsp; `PRESS START`
+
+</div>
