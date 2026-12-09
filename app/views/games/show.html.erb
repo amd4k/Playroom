@@ -1,0 +1,87 @@
+<% content_for :title, "Playroom — Quick Games" %>
+
+<main class="page-shell mx-auto min-h-screen w-full flex flex-col" data-controller="game">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Playroom home"><span class="brand-mark">✳</span> playroom</a>
+    <span class="topbar-note"><span class="online-dot"></span> A little friendly competition</span>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode" data-game-target="themeButton" data-action="click->game#toggleTheme"><span aria-hidden="true">☾</span></button>
+  </header>
+
+  <nav class="game-picker" aria-label="Choose a game">
+    <span class="picker-label">PICK A GAME</span>
+    <button class="game-option is-selected" type="button" aria-pressed="true" data-game-choice="tic-tac-toe" data-action="click->game#selectGame">✕ <span>Tic Tac Toe</span></button>
+    <button class="game-option" type="button" aria-pressed="false" data-game-choice="snake" data-action="click->game#selectGame">▦ <span>Snake</span></button>
+  </nav>
+
+  <section class="game-layout" aria-labelledby="game-title" data-game-panel="tic-tac-toe">
+    <div class="intro">
+      <p class="eyebrow"><span>✦</span> THE CLASSIC, REIMAGINED</p>
+      <h1 id="game-title">Tic tac <span>toe.</span></h1>
+      <p class="lede">Three in a row. One very satisfying victory.</p>
+
+      <div class="scoreboard" aria-label="Scoreboard">
+        <div class="score-card score-x is-active" data-score-card="X" data-game-target="scoreCardX">
+          <span class="score-symbol">×</span><span class="score-label">PLAYER X</span>
+          <strong class="score-value" data-game-target="scoreX">0</strong>
+        </div>
+        <div class="score-divider"><span>VS</span></div>
+        <div class="score-card score-o" data-score-card="O" data-game-target="scoreCardO">
+          <span class="score-symbol">○</span><span class="score-label">PLAYER O</span>
+          <strong class="score-value" data-game-target="scoreO">0</strong>
+        </div>
+      </div>
+
+      <div class="turn-card" aria-live="polite">
+        <span class="turn-indicator turn-x" data-game-target="indicator">×</span>
+        <div><span class="turn-caption">CURRENT TURN</span><strong data-game-target="status">Player X’s turn</strong></div>
+        <span class="turn-pulse"></span>
+      </div>
+
+      <button class="reset-button" type="button" data-action="click->game#newGame"><span>↻</span> New game</button>
+      <p class="keyboard-hint">TAKE TURNS. MAKE YOUR MOVE.</p>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board-heading"><span>THE BOARD</span><span class="round-label" data-game-target="round">ROUND 01</span></div>
+      <div class="board" role="grid" aria-label="Tic tac toe board">
+        <% 9.times do |index| %>
+          <button class="cell select-none" type="button" role="gridcell" aria-label="Row <%= index / 3 + 1 %>, column <%= index % 3 + 1 %>, empty" data-game-target="cell" data-action="click->game#play" data-index="<%= index %>"></button>
+        <% end %>
+      </div>
+      <div class="board-footer"><span>✦</span> GOOD LUCK, HAVE FUN <span>✦</span></div>
+    </div>
+  </section>
+
+  <section class="snake-layout" aria-labelledby="snake-title" data-game-panel="snake" hidden>
+    <div class="intro snake-intro">
+      <p class="eyebrow"><span>✦</span> A PIXEL-PERFECT CLASSIC</p>
+      <h1 id="snake-title">Snake <span>time.</span></h1>
+      <p class="lede">Eat, grow, and keep your tail out of the way.</p>
+      <div class="snake-stats" aria-label="Game stats">
+        <div class="snake-stat"><span class="turn-caption">SCORE</span><strong data-game-target="snakeScore">0</strong></div>
+        <div class="snake-stat"><span class="turn-caption">BEST</span><strong data-game-target="snakeBest">0</strong></div>
+      </div>
+      <div class="turn-card snake-message" aria-live="polite">
+        <span class="turn-indicator turn-x" data-game-target="snakeStatusIcon">▶</span>
+        <div><span class="turn-caption">READY?</span><strong data-game-target="snakeStatus">Press start to play</strong></div>
+        <span class="turn-pulse"></span>
+      </div>
+      <div class="sound-toggles" aria-label="Snake audio controls">
+        <button class="sound-toggle" type="button" aria-pressed="true" data-game-target="snakeMusicButton" data-action="click->game#toggleSnakeMusic"><span aria-hidden="true">♫</span> Music: On</button>
+        <button class="sound-toggle" type="button" aria-pressed="true" data-game-target="snakeEffectsButton" data-action="click->game#toggleSnakeEffects"><span aria-hidden="true">♪</span> Effects: On</button>
+      </div>
+      <button class="reset-button" type="button" data-action="click->game#snakeStart"><span>▶</span> <span data-game-target="snakeStartLabel">Start game</span></button>
+      <p class="keyboard-hint">ARROW KEYS OR WASD TO MOVE · SPACE TO PAUSE</p>
+      <div class="snake-controls" aria-label="Touch controls">
+        <button type="button" aria-label="Move up" data-direction="up" data-action="click->game#snakeTurn">↑</button>
+        <div><button type="button" aria-label="Move left" data-direction="left" data-action="click->game#snakeTurn">←</button><button type="button" aria-label="Move down" data-direction="down" data-action="click->game#snakeTurn">↓</button><button type="button" aria-label="Move right" data-direction="right" data-action="click->game#snakeTurn">→</button></div>
+      </div>
+    </div>
+    <div class="board-wrap snake-board-wrap">
+      <div class="board-heading"><span>THE GARDEN</span><span class="round-label">15 × 15</span></div>
+      <div class="snake-frame"><canvas class="snake-canvas" width="450" height="450" role="img" aria-label="Snake game board" data-game-target="snakeCanvas"></canvas></div>
+      <div class="board-footer"><span>✦</span> KEEP GROWING <span>✦</span></div>
+    </div>
+  </section>
+  <footer class="footer"><span>MADE FOR A QUICK BREAK</span><span>✳ &nbsp; PLAYROOM</span></footer>
+</main>
